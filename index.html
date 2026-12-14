@@ -127,10 +127,15 @@ textarea.inp{resize:none;min-height:68px}
 .q-text{font-size:20px;line-height:1.3;margin-bottom:14px}
 .opts{display:flex;flex-direction:column;gap:10px}
 .opt{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--line);background:var(--bg);
-  border-radius:14px;padding:12px 14px;font-size:15px;cursor:pointer}
+  border-radius:14px;padding:12px 14px;font-size:15px;cursor:pointer;transition:background-color .2s,border-color .2s,opacity .2s}
 .opt .k{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font-weight:700;font-size:13px;flex:none}
-.opt.sel{background:var(--tree);border-color:var(--tree);color:#fff}
-.opt.sel .k{background:rgba(255,255,255,.22)}
+.opts.locked{pointer-events:none}
+.opt.sel{border-color:var(--accent);background:var(--soft)}
+.opt.ok{background:rgba(46,125,50,.16);border-color:#2E7D32}
+.opt.ok .k{background:#2E7D32;color:#fff}
+.opt.bad{background:rgba(211,47,47,.14);border-color:#D32F2F}
+.opt.bad .k{background:#D32F2F;color:#fff}
+.opt.dim{opacity:.5}
 .slide-in{animation:fadeIn .25s ease both}
 
 .hero{padding:24px 16px}
@@ -595,16 +600,34 @@ function renderQuestion() {
   window.scrollTo({ top: 0 });
 }
 
-function pick(i, btn, bar, n) {
+async function pick(i, btn, bar, n) {
   if (TK.lock) return;
-  TK.lock = true; haptic();
-  btn.classList.add("sel");
-  TK.answers[TK.idx] = i;
-  bar.style.transform = `scaleX(${(TK.idx + 1) / n})`;
+  TK.lock = true; haptic();                       // darhol bloklanadi
+  const box = btn.parentElement;
+  const btns = [...box.children];
+  box.classList.add("locked");
+  btn.classList.add("sel");                       // javob tekshirilguncha neytral belgi
+  const idx = TK.idx;
+  TK.answers[idx] = i;
+  bar.style.transform = `scaleX(${(idx + 1) / n})`;
+
+  let correct = null;
+  try {
+    const r = await api(`/api/quiz/${TK.qid}/check`, { method: "POST", body: { index: idx, answer: i } });
+    correct = r.correct;
+  } catch (e) { /* tarmoq xatosi: ranglarsiz davom etamiz */ }
+
+  if (TK.idx !== idx) return;
+  if (correct !== null && btns[correct]) {
+    btns.forEach((b, k) => { if (k !== i && k !== correct) b.classList.add("dim"); });
+    const mark = (b, cls, sym) => { b.classList.remove("sel"); b.classList.add(cls); b.querySelector(".k").textContent = sym; };
+    if (i === correct) { mark(btns[i], "ok", "✓"); notify("success"); }
+    else { mark(btns[i], "bad", "✕"); mark(btns[correct], "ok", "✓"); notify("error"); }
+  }
   setTimeout(() => {
     TK.idx++;
     if (TK.idx < n) renderQuestion(); else submitQuiz();
-  }, 350);
+  }, correct !== null ? 1000 : 350);
 }
 
 async function submitQuiz() {
