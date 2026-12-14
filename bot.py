@@ -473,6 +473,26 @@ async def api_submit(request: web.Request) -> web.Response:
     )
 
 
+async def api_check(request: web.Request) -> web.Response:
+    """Bitta javobni tekshiradi va to'g'ri variant indeksini qaytaradi (rangli ko'rsatish uchun)."""
+    await auth(request)
+    quiz_id = quiz_id_param(request)
+    body = await read_json(request)
+    index = body.get("index")
+    answer = body.get("answer")
+    if isinstance(index, bool) or not isinstance(index, int) or index < 0:
+        raise ApiError(400, "Noto'g'ri savol raqami")
+    async with POOL.acquire() as conn:
+        rows = await conn.fetch(
+            "SELECT correct_index FROM questions WHERE quiz_id = $1 ORDER BY position, id",
+            quiz_id,
+        )
+    if index >= len(rows):
+        raise ApiError(404, "Savol topilmadi")
+    correct = rows[index]["correct_index"]
+    return web.json_response({"correct": correct, "is_correct": answer == correct})
+
+
 async def index(request: web.Request) -> web.StreamResponse:
     return web.FileResponse(INDEX_PATH, headers={"Cache-Control": "no-store"})
 
@@ -607,6 +627,7 @@ def create_app() -> web.Application:
     app.router.add_put("/api/questions", api_save_questions)
     app.router.add_get("/api/quiz/{quiz_id}", api_quiz)
     app.router.add_post("/api/quiz/{quiz_id}/submit", api_submit)
+    app.router.add_post("/api/quiz/{quiz_id}/check", api_check)
 
     SimpleRequestHandler(dispatcher=dp, bot=bot, secret_token=WEBHOOK_SECRET).register(
         app, path=WEBHOOK_PATH
