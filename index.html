@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c18">
+<title>Meni qanchalik yaxshi bilasan?</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0a0c18; --glass:rgba(255,255,255,.07); --stroke:rgba(255,255,255,.13);
+  --txt:#eef0ff; --mut:#9aa0c3; --a1:#7c5cff; --a2:#00d4ff; --a3:#ff4fa3;
+  --ok:#35e08a; --bad:#ff5d73; --grad:linear-gradient(135deg,#7c5cff,#00d4ff);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+body{min-height:100vh;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+
+/* fon blob'lari */
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.55;z-index:0;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.b1{width:300px;height:300px;background:#6a4cff;top:-80px;left:-90px}
+.b2{width:260px;height:260px;background:#00b7ff;bottom:-60px;right:-80px;animation-delay:-5s}
+.b3{width:220px;height:220px;background:#ff4fa3;top:42%;left:55%;opacity:.3;animation-delay:-9s}
+@keyframes drift{to{transform:translate(40px,-30px) scale(1.15)}}
+
+#app{position:relative;z-index:1;max-width:460px;margin:0 auto;padding:16px 14px 110px;padding-top:max(16px,env(safe-area-inset-top))}
+.stack{display:flex;flex-direction:column;gap:14px}
+.fade{animation:fadeUp .5s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+.glass{background:var(--glass);border:1px solid var(--stroke);border-radius:22px;padding:16px;
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+h1,h2,h3{margin:0}
+.mut{color:var(--mut)}
+.center{text-align:center}
+
+/* tugmalar */
+.btn{position:relative;overflow:hidden;border:0;border-radius:16px;padding:14px 18px;font-weight:700;font-size:15px;
+  color:#fff;background:var(--grad);cursor:pointer;width:100%;box-shadow:0 8px 24px rgba(124,92,255,.35);
+  transition:transform .15s,filter .15s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5}
+.btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);
+  transform:translateX(-100%);animation:shine 3.5s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.btn.ghost{background:var(--glass);border:1px solid var(--stroke);box-shadow:none}
+.btn.ghost::after{display:none}
+.btn.pink{background:linear-gradient(135deg,#ff4fa3,#ff9a44);box-shadow:0 8px 24px rgba(255,79,163,.3)}
+
+/* avatar */
+.av{display:flex;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;color:#fff;font-weight:800;flex:none;
+  user-select:none}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+
+/* sarlavha */
+.head{display:flex;align-items:center;gap:12px}
+.head h2{font-size:18px}
+.head p{margin:2px 0 0;font-size:13px}
+
+/* segment */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;background:var(--glass);border:1px solid var(--stroke);border-radius:18px}
+.seg-b{border:0;background:transparent;border-radius:14px;padding:11px 6px;font-weight:700;font-size:13px;color:var(--mut);cursor:pointer;transition:all .3s}
+.seg-b.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(124,92,255,.4)}
+
+/* sahna */
+.stage-card{padding:10px}
+.stage-wrap{width:100%;overflow:hidden;border-radius:18px}
+.stage{position:relative;overflow:hidden;border-radius:18px;transform-origin:0 0}
+.stage.tree{background:radial-gradient(ellipse at 50% 100%,rgba(0,230,150,.2),transparent 60%),linear-gradient(#0d1530,#0a1a2a)}
+.stage.mars{background:linear-gradient(#05030f,#12063a 55%,#2a0f3f)}
+.sky i{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+.star-s{transform-origin:170px 24px;animation:starp 2.4s ease-in-out infinite}
+@keyframes starp{50%{transform:scale(1.18);filter:drop-shadow(0 0 8px #ffd84d)}}
+.light{animation:tw 2s ease-in-out infinite}
+.sway{transform-origin:170px 400px;animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(.6deg)}}
+
+.mars-p{position:absolute;left:105px;top:10px;width:130px;height:130px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffb089,#d9531e 45%,#7a2208 80%);
+  box-shadow:0 0 50px rgba(255,100,50,.55),inset -14px -10px 30px rgba(0,0,0,.4);animation:float 6s ease-in-out infinite}
+.mars-p::before{content:"";position:absolute;left:30px;top:44px;width:26px;height:20px;border-radius:50%;background:rgba(80,20,5,.35);
+  box-shadow:46px 30px 0 -4px rgba(80,20,5,.3),20px 50px 0 -6px rgba(80,20,5,.3)}
+.earth{position:absolute;left:50px;top:442px;width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#7fd0ff,#1b6fe0 50%,#0a2a78 85%);
+  box-shadow:0 0 60px rgba(60,160,255,.5),inset -20px -14px 40px rgba(0,0,0,.45)}
+.earth::before{content:"";position:absolute;left:46px;top:20px;width:70px;height:40px;border-radius:50% 40% 50% 30%;background:#3ecf7a;opacity:.85;
+  box-shadow:90px 30px 0 -6px #3ecf7a,10px 64px 0 -12px #3ecf7a}
+.lbl{position:absolute;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.25em;font-weight:800;color:#ffe3d6;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.rocket{position:absolute;left:292px;top:330px;font-size:22px;animation:rocket 5s ease-in-out infinite alternate}
+@keyframes rocket{from{transform:translateY(60px) rotate(0)}to{transform:translateY(-90px) rotate(6deg)}}
+@keyframes float{50%{transform:translateY(8px)}}
+.dash{animation:dashm 1.2s linear infinite}
+@keyframes dashm{to{stroke-dashoffset:-24}}
+
+.pin{position:absolute;border:2px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);cursor:pointer;
+  animation:pop .6s cubic-bezier(.2,1.5,.4,1) backwards;transition:transform .2s}
+.pin.active{transform:scale(1.3);z-index:6}
+.pin.me{border-color:#ffd84d;box-shadow:0 0 0 0 rgba(255,216,77,.7),0 4px 12px rgba(0,0,0,.45);animation:pop .6s cubic-bezier(.2,1.5,.4,1) backwards,ring 1.8s infinite 1s;z-index:5}
+@keyframes pop{from{transform:scale(0);opacity:0}}
+@keyframes ring{70%{box-shadow:0 0 0 12px rgba(255,216,77,0),0 4px 12px rgba(0,0,0,.45)}100%{box-shadow:0 0 0 0 rgba(255,216,77,0),0 4px 12px rgba(0,0,0,.45)}}
+
+.info{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;margin-top:10px;padding:6px 10px;
+  border-radius:14px;background:rgba(255,255,255,.05);font-size:13px;color:var(--mut);text-align:center}
+.info b{color:var(--txt);font-size:14px}
+.info .pct{margin-left:auto;font-weight:800;font-size:16px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.info.has{justify-content:flex-start;animation:fadeUp .3s ease both}
+
+/* statistika va ro'yxat */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{text-align:center;padding:14px 8px}
+.stat b{display:block;font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{font-size:12px;color:var(--mut)}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.05);animation:fadeUp .4s ease both}
+.row .rk{width:26px;text-align:center;font-weight:800;color:var(--mut)}
+.row .nm{flex:1;min-width:0}
+.row .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:5px;border-radius:5px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:5px;background:var(--grad);animation:grow .9s ease both}
+@keyframes grow{from{width:0!important}}
+.row .pc{font-weight:800}
+.empty{padding:22px 10px;text-align:center;color:var(--mut);font-size:14px}
+
+/* konstruktor */
+.qcard{animation:fadeUp .4s ease both}
+.qhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-weight:700}
+.inp{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--stroke);border-radius:14px;padding:12px 14px;outline:none;font-size:15px;transition:border .2s,box-shadow .2s}
+.inp:focus{border-color:var(--a1);box-shadow:0 0 0 3px rgba(124,92,255,.25)}
+textarea.inp{resize:none;min-height:70px}
+.bopts{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.brow{display:flex;align-items:center;gap:8px;animation:fadeUp .3s ease both}
+.brow input[type=radio]{appearance:none;-webkit-appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--mut);flex:none;margin:0;
+  display:grid;place-content:center;transition:all .2s;cursor:pointer}
+.brow input[type=radio]::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--ok);transform:scale(0);transition:transform .2s}
+.brow input[type=radio]:checked{border-color:var(--ok);box-shadow:0 0 12px rgba(53,224,138,.5)}
+.brow input[type=radio]:checked::before{transform:scale(1)}
+.ico{border:0;background:rgba(255,255,255,.08);color:var(--mut);width:34px;height:34px;border-radius:10px;flex:none;cursor:pointer}
+.ico:active{transform:scale(.9)}
+.ico.del{color:var(--bad)}
+.small{font-size:12px;color:var(--mut)}
+.linkbtn{border:1px dashed var(--stroke);background:transparent;color:var(--a2);border-radius:12px;padding:9px;width:100%;font-weight:600;cursor:pointer}
+.actions{display:grid;grid-template-columns:1fr;gap:10px}
+
+/* test yechish */
+.q-card{padding:20px}
+.progress{height:6px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--grad);border-radius:6px;transition:width .5s ease}
+.q-meta{margin:14px 0 6px;font-size:13px;color:var(--mut)}
+.q-text{font-size:21px;line-height:1.3;margin-bottom:16px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--stroke);background:rgba(255,255,255,.06);
+  border-radius:16px;padding:13px 14px;font-size:15px;cursor:pointer;transition:all .25s;animation:fadeUp .45s ease both}
+.opt .k{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.1);font-weight:800;font-size:13px;flex:none}
+.opt.sel{background:var(--grad);border-color:transparent;transform:scale(1.02);box-shadow:0 8px 24px rgba(124,92,255,.4)}
+.opt.sel .k{background:rgba(255,255,255,.25)}
+.slide-in{animation:slideIn .45s cubic-bezier(.2,.9,.3,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+
+.hero{padding:26px 18px}
+.hero .av{margin:0 auto 14px;box-shadow:0 0 0 4px rgba(124,92,255,.35),0 0 40px rgba(0,212,255,.35)}
+.hero h2{font-size:22px;margin-bottom:8px}
+.ring{width:170px;height:170px;border-radius:50%;margin:6px auto 0;display:grid;place-items:center;
+  background:conic-gradient(var(--a2) calc(var(--p)*1%),rgba(255,255,255,.1) 0);box-shadow:0 0 50px rgba(0,212,255,.25)}
+.ring-in{width:140px;height:140px;border-radius:50%;background:#12152b;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .big{font-size:40px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ring small{color:var(--mut)}
+
+/* pastki navigatsiya */
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));z-index:10;
+  display:flex;gap:6px;padding:6px;border-radius:22px;background:rgba(20,22,44,.7);border:1px solid var(--stroke);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 10px 40px rgba(0,0,0,.45);width:min(92vw,420px)}
+#nav[hidden]{display:none}
+#nav button{flex:1;border:0;background:transparent;color:var(--mut);padding:12px 6px;border-radius:16px;font-weight:700;font-size:14px;cursor:pointer;transition:all .3s}
+#nav button.on{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(124,92,255,.4)}
+
+#toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));transform:translate(-50%,-120%);z-index:50;padding:12px 18px;border-radius:16px;
+  background:rgba(20,22,44,.9);border:1px solid var(--stroke);backdrop-filter:blur(16px);font-size:14px;font-weight:600;max-width:90vw;text-align:center;
+  transition:transform .4s cubic-bezier(.2,1.2,.4,1)}
+#toast.show{transform:translate(-50%,0)}
+#toast.err{border-color:var(--bad);color:#ffc2cb}
+
+.loader{display:grid;place-items:center;padding:90px 0}
+.spin{width:46px;height:46px;border-radius:50%;border:4px solid rgba(255,255,255,.12);border-top-color:var(--a2);animation:rot .9s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div id="app"></div>
+<nav id="nav" hidden></nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const tg = window.Telegram && window.Telegram.WebApp;
+const $app = document.getElementById("app");
+const $nav = document.getElementById("nav");
+const $toast = document.getElementById("toast");
+
+let ME = null;        // egasi ma'lumotlari
+let draft = [];       // savollar konstruktori (qoralama)
+let tab = "rating";   // "rating" | "questions"
+let TK = null;        // test yechish holati
+
+if (tg) {
+  try { tg.ready(); tg.expand(); tg.setHeaderColor("#0a0c18"); tg.setBackgroundColor("#0a0c18"); } catch (e) {}
+  try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+}
+
+/* ---------------- yordamchi funksiyalar ---------------- */
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "text") n.textContent = v;
+    else if (k === "style") n.style.cssText = v;
+    else if (k === "value" || k === "checked" || k === "disabled" || k === "hidden") n[k] = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of kids.flat()) {
+    if (c == null || c === false) continue;
+    n.append(c.nodeType ? c : document.createTextNode(c));
+  }
+  return n;
+}
+const haptic = (t = "light") => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch (e) {} };
+let toastTimer;
+function toast(msg, type) {
+  $toast.textContent = msg;
+  $toast.className = "show" + (type === "err" ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($toast.className = ""), 2600);
+}
+async function api(path, opt = {}) {
+  const r = await fetch(path, {
+    method: opt.method || "GET",
+    headers: { "Content-Type": "application/json", "X-Init-Data": (tg && tg.initData) || "" },
+    body: opt.body ? JSON.stringify(opt.body) : undefined,
+  });
+  let data = null;
+  try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error((data && data.error) || "Xato " + r.status);
+  return data;
+}
+const GRADS = [["#7c5cff", "#00d4ff"], ["#ff4fa3", "#ff9a44"], ["#35e08a", "#00b4d8"], ["#f857a6", "#ff5858"], ["#a18cd1", "#fbc2eb"], ["#43e97b", "#38f9d7"]];
+function avatar(u, size = 40, cls = "") {
+  const g = GRADS[Math.abs(Number(u.id) || 0) % GRADS.length];
+  const letter = ((u.first_name || "?").trim().charAt(0) || "?").toUpperCase();
+  const box = el("div", {
+    class: "av " + cls,
+    style: `width:${size}px;height:${size}px;font-size:${Math.round(size * 0.42)}px;background:linear-gradient(135deg,${g[0]},${g[1]})`,
+  }, letter);
+  if (u.photo_url) {
+    const img = new Image();
+    img.alt = ""; img.referrerPolicy = "no-referrer";
+    img.onload = () => box.replaceChildren(img);
+    img.src = u.photo_url;
+  }
+  return box;
+}
+const pu = (it) => ({ id: it.user_id, first_name: it.first_name, photo_url: it.photo_url });
+const loader = () => el("div", { class: "loader" }, el("div", { class: "spin" }));
+const cloneQs = (qs) => qs.map((q) => ({ text: q.text, options: [...q.options], correct: q.correct, _k: Math.random().toString(36).slice(2) }));
+const blankQ = () => ({ text: "", options: ["", "", ""], correct: 0, _k: Math.random().toString(36).slice(2) });
+
+/* ---------------- sahna (Daraxt / Mars) ---------------- */
+const STAGE = { tree: { W: 340, H: 460 }, mars: { W: 340, H: 540 } };
+
+function treeSVG() {
+  const lights = [[150, 90, "#ff6fa8"], [195, 118, "#ffd84d"], [160, 140, "#5ee7ff"], [120, 190, "#ffd84d"], [215, 200, "#ff6fa8"],
+    [170, 225, "#5ee7ff"], [95, 270, "#ff6fa8"], [250, 275, "#ffd84d"], [150, 300, "#5ee7ff"], [200, 320, "#ff6fa8"], [70, 340, "#ffd84d"], [275, 345, "#5ee7ff"], [165, 350, "#ffd84d"]];
+  const dots = lights.map((l, i) => `<circle class="light" cx="${l[0]}" cy="${l[1]}" r="3.2" fill="${l[2]}" style="animation-delay:${(i * 0.23).toFixed(2)}s"/>`).join("");
+  const d = document.createElement("div");
+  d.innerHTML = `<svg viewBox="0 0 340 460" width="340" height="460" style="position:absolute;inset:0">
+  <defs>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34f0a2"/><stop offset="1" stop-color="#0e9a62"/></linearGradient>
+    <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d391"/><stop offset="1" stop-color="#0a7f50"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#18b97d"/><stop offset="1" stop-color="#06693f"/></linearGradient>
+    <linearGradient id="tr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a33"/><stop offset="1" stop-color="#5e3a1c"/></linearGradient>
+  </defs>
+  <ellipse cx="170" cy="436" rx="135" ry="14" fill="rgba(0,0,0,.4)"/>
+  <rect x="150" y="360" width="40" height="76" rx="8" fill="url(#tr)"/>
+  <g class="sway">
+    <polygon points="170,185 40,368 300,368" fill="url(#g3)"/>
+    <polygon points="170,95 78,258 262,258" fill="url(#g2)"/>
+    <polygon points="170,28 105,158 235,158" fill="url(#g1)"/>
+    ${dots}
+  </g>
+  <polygon class="star-s" points="170,2 176,17 193,17 179,27 184,43 170,33 156,43 161,27 147,17 164,17" fill="#ffd84d"/>
+  </svg>`;
+  return d.firstChild;
+}
+
+function marsScene() {
+  const d = document.createElement("div");
+  d.innerHTML = `<div class="mars-p"></div><span class="lbl" style="top:66px">MARS</span>
+  <svg width="340" height="540" style="position:absolute;inset:0">
+    <line class="dash" x1="170" y1="146" x2="170" y2="438" stroke="rgba(255,255,255,.25)" stroke-width="2" stroke-dasharray="4 8"/>
+    <g fill="rgba(255,255,255,.4)" font-size="10" font-weight="700">
+      <text x="10" y="168">100%</text><text x="10" y="288">50%</text><text x="10" y="408">0%</text>
+    </g>
+  </svg>
+  <div class="earth"></div><span class="lbl" style="top:458px">YER</span><div class="rocket">🚀</div>`;
+  const f = document.createDocumentFragment();
+  while (d.firstChild) f.append(d.firstChild);
+  return f;
+}
+
+function layout(theme, board, size) {
+  const cx = 170;
+  const cfg = theme === "tree"
+    ? { top: 66, bottom: 340, max: 372, range: (y) => { const h = Math.max(0, ((y - 30) / 338) * 128 - size / 2 + 18); return [cx - h, cx + h]; } }
+    : { top: 162, bottom: 408, max: 426, range: () => [cx - 128, cx + 128] };
+  const items = [...board].sort((a, b) => b.percent - a.percent);
+  const gap = size + 3;
+  const placed = [];
+  for (const it of items) {
+    let y = cfg.top + ((100 - it.percent) / 100) * (cfg.bottom - cfg.top);
+    let found = null;
+    for (let t = 0; t < 120 && !found; t++) {
+      const [x0, x1] = cfg.range(y);
+      const base = Math.min(x1, Math.max(x0, cx + (((it.user_id % 7) - 3) / 3) * (x1 - x0) * 0.35));
+      const cands = [base];
+      for (let k = 1; k * gap <= x1 - x0 + gap; k++) cands.push(base + k * gap, base - k * gap);
+      for (const x of cands) {
+        if (x < x0 - 0.5 || x > x1 + 0.5) continue;
+        if (placed.every((p) => Math.hypot(p.x - x, p.y - y) >= gap)) { found = { x, y }; break; }
+      }
+      if (!found) y = Math.min(cfg.max, y + size * 0.5);
+      if (!found && y >= cfg.max) {
+        const [a, b] = cfg.range(y);
+        found = { x: a + Math.random() * (b - a), y };
+      }
+    }
+    placed.push({ ...found, item: it });
+  }
+  return placed;
+}
+
+function buildStage(theme, board, meId, onPick) {
+  const { W, H } = STAGE[theme];
+  const wrap = el("div", { class: "stage-wrap" });
+  const stage = el("div", { class: "stage " + theme, style: `width:${W}px;height:${H}px` });
+  wrap.append(stage);
+
+  const sky = el("div", { class: "sky" });
+  for (let i = 0; i < 38; i++) {
+    sky.append(el("i", { style: `left:${Math.random() * 100}%;top:${Math.random() * (theme === "tree" ? 60 : 100)}%;animation-delay:${(Math.random() * 3).toFixed(2)}s` }));
+  }
+  stage.append(sky);
+  stage.append(theme === "tree" ? treeSVG() : marsScene());
+
+  const size = 36;
+  let active = null;
+  layout(theme, board, size).forEach((p, i) => {
+    const pin = avatar(pu(p.item), size, "pin" + (p.item.user_id === meId ? " me" : ""));
+    pin.style.left = p.x - size / 2 + "px";
+    pin.style.top = p.y - size / 2 + "px";
+    pin.style.animationDelay = i * 70 + "ms";
+    pin.title = `${p.item.first_name} — ${p.item.percent}%`;
+    pin.addEventListener("click", () => {
+      if (active) active.classList.remove("active");
+      pin.classList.add("active"); active = pin;
+      haptic();
+      onPick && onPick(p.item);
+    });
+    stage.append(pin);
+  });
+
+  const fit = () => {
+    const s = Math.min(1, wrap.clientWidth / W);
+    if (!s) return;
+    stage.style.transform = `scale(${s})`;
+    wrap.style.height = H * s + "px";
+  };
+  new ResizeObserver(fit).observe(wrap);
+  requestAnimationFrame(fit);
+  return { wrap };
+}
+
+function showInfo(info, it) {
+  info.className = "info has";
+  info.replaceChildren(avatar(pu(it), 32), el("b", { text: it.first_name }), el("span", { class: "pct", text: it.percent + "%" }));
+}
+
+function boardRows(board, meId) {
+  if (!board.length) return el("div", { class: "empty", text: "Hozircha hech kim qatnashmagan. Havolani do'stlaringizga ulashing! 👇" });
+  const medals = ["🥇", "🥈", "🥉"];
+  return el("div", { class: "rows" }, board.map((it, i) =>
+    el("div", { class: "row", style: `animation-delay:${Math.min(i, 12) * 50}ms` },
+      el("div", { class: "rk", text: medals[i] || String(i + 1) }),
+      avatar(pu(it), 36),
+      el("div", { class: "nm" }, el("b", { text: it.first_name + (it.user_id === meId ? " (siz)" : "") }),
+        el("div", { class: "bar" }, el("i", { style: `width:${it.percent}%` }))),
+      el("div", { class: "pc", text: it.percent + "%" }))));
+}
+
+function shareLink(link) {
+  const text = "Meni qanchalik yaxshi bilasan? Testni yech va Daraxt yoki Mars reytingida o'z o'rningni ko'r! 🌲🚀";
+  const url = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`;
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, "_blank");
+}
+
+/* ---------------- EGASI: asosiy ko'rinish ---------------- */
+async function loadOwner() {
+  $nav.hidden = true;
+  $app.replaceChildren(loader());
+  try {
+    ME = await api("/api/me");
+    draft = cloneQs(ME.questions);
+    if (!draft.length) draft.push(blankQ());
+    renderOwner();
+  } catch (e) { renderError(e.message, loadOwner); }
+}
+
+function renderOwner() {
+  const root = el("div", { class: "stack fade" });
+  root.append(el("div", { class: "glass head" },
+    avatar(ME.user, 48),
+    el("div", {}, el("h2", { text: "Salom, " + ME.user.first_name + "! 👋" }),
+      el("p", { class: "mut", text: "Do'stlaring seni qanchalik yaxshi biladi?" }))));
+  root.append(tab === "rating" ? ratingView() : builderView());
+  $app.replaceChildren(root);
+  renderNav();
+}
+
+function renderNav() {
+  $nav.hidden = false;
+  $nav.replaceChildren(
+    el("button", { class: tab === "rating" ? "on" : "", onclick: () => { tab = "rating"; renderOwner(); } }, "🏆 Reyting"),
+    el("button", { class: tab === "questions" ? "on" : "", onclick: () => { tab = "questions"; renderOwner(); } }, "✏️ Savollar"));
+}
+
+function ratingView() {
+  const box = el("div", { class: "stack" });
+  const seg = el("div", { class: "seg" },
+    el("button", { class: "seg-b" + (ME.theme === "tree" ? " on" : ""), onclick: () => setTheme("tree") }, "🌲 Do'stlik Daraxti"),
+    el("button", { class: "seg-b" + (ME.theme === "mars" ? " on" : ""), onclick: () => setTheme("mars") }, "🚀 Marsga Parvoz"));
+  const info = el("div", { class: "info", text: "Rasm ustiga bosing — ism va foizni ko'ring" });
+  const st = buildStage(ME.theme, ME.board, ME.user.id, (it) => showInfo(info, it));
+  const avg = ME.board.length ? Math.round(ME.board.reduce((s, b) => s + b.percent, 0) / ME.board.length) : 0;
+  box.append(seg,
+    el("div", { class: "glass stage-card" }, st.wrap, info),
+    el("div", { class: "stats" },
+      el("div", { class: "glass stat" }, el("b", { text: String(ME.board.length) }), el("span", { text: "qatnashchi" })),
+      el("div", { class: "glass stat" }, el("b", { text: avg + "%" }), el("span", { text: "o'rtacha natija" }))),
+    el("button", { class: "btn", onclick: () => shareLink(ME.link) }, "📤 Do'stlarga ulashish"),
+    el("div", { class: "glass" }, el("h3", { text: "Reyting", style: "margin-bottom:12px" }), boardRows(ME.board, ME.user.id)));
+  if (!ME.questions.length) {
+    box.prepend(el("div", { class: "glass center" }, el("p", { class: "mut", style: "margin:0 0 10px", text: "Hali savollar yo'q. Avval test tuzing!" }),
+      el("button", { class: "btn pink", onclick: () => { tab = "questions"; renderOwner(); } }, "➕ Savol qo'shish")));
+  }
+  return box;
+}
+
+function setTheme(t) {
+  if (ME.theme === t) return;
+  ME.theme = t; haptic();
+  renderOwner();
+  api("/api/theme", { method: "POST", body: { theme: t } }).catch((e) => toast(e.message, "err"));
+}
+
+/* ---------------- Savollar konstruktori ---------------- */
+function builderView() {
+  const box = el("div", { class: "stack" });
+  const list = el("div", { class: "stack" });
+  const count = el("div", { class: "small center" });
+  const redraw = () => {
+    list.replaceChildren(...draft.map((q, qi) => questionCard(q, qi, redraw)));
+    count.textContent = draft.length ? `${draft.length} ta savol` : "Hali savol yo'q";
+  };
+  redraw();
+  const saveBtn = el("button", { class: "btn", onclick: () => saveQuestions(saveBtn) }, "💾 Saqlash");
+  box.append(
+    el("div", { class: "glass" }, el("h3", { text: "Savollar tuzish" }),
+      el("p", { class: "small", style: "margin:6px 0 0", text: "Savol yozing, 2–4 ta variant qo'shing va yonidagi doirachani bosib to'g'ri javobni belgilang." })),
+    list, count,
+    el("div", { class: "actions" },
+      el("button", { class: "btn ghost", onclick: () => { draft.push(blankQ()); redraw(); haptic(); setTimeout(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }), 60); } }, "➕ Savol qo'shish"),
+      saveBtn));
+  return box;
+}
+
+function questionCard(q, qi, redraw) {
+  const opts = el("div", { class: "bopts" });
+  const addBtn = el("button", { class: "linkbtn", onclick: () => { q.options.push(""); drawOpts(); } }, "+ Variant qo'shish");
+  const drawOpts = () => {
+    opts.replaceChildren(...q.options.map((o, oi) =>
+      el("div", { class: "brow" },
+        el("input", { type: "radio", name: "c" + q._k, checked: q.correct === oi, onchange: () => { q.correct = oi; haptic(); } }),
+        el("input", { class: "inp", type: "text", maxlength: "120", placeholder: `${oi + 1}-variant`, value: o, oninput: (e) => { q.options[oi] = e.target.value; } }),
+        q.options.length > 2 ? el("button", { class: "ico", title: "Variantni o'chirish", onclick: () => {
+          q.options.splice(oi, 1);
+          if (q.correct === oi) q.correct = 0; else if (q.correct > oi) q.correct--;
+          drawOpts();
+        } }, "✕") : null)));
+    addBtn.hidden = q.options.length >= 4;
+  };
+  drawOpts();
+  return el("div", { class: "glass qcard" },
+    el("div", { class: "qhead" }, el("span", { text: `Savol ${qi + 1}` }),
+      el("button", { class: "ico del", title: "Savolni o'chirish", onclick: () => { draft.splice(qi, 1); redraw(); haptic(); } }, "🗑")),
+    el("textarea", { class: "inp", maxlength: "300", placeholder: "Savol matnini yozing…", value: q.text, oninput: (e) => { q.text = e.target.value; } }),
+    opts, addBtn,
+    el("div", { class: "small", style: "margin-top:8px", text: "✅ Yashil belgi — to'g'ri javob" }));
+}
+
+async function saveQuestions(btn) {
+  for (let i = 0; i < draft.length; i++) {
+    const q = draft[i];
+    if (!q.text.trim()) return toast(`${i + 1}-savol matni bo'sh`, "err");
+    if (q.options.some((o) => !o.trim())) return toast(`${i + 1}-savolda bo'sh variant bor`, "err");
+  }
+  btn.disabled = true;
+  try {
+    await api("/api/questions", {
+      method: "PUT",
+      body: { questions: draft.map((q) => ({ text: q.text.trim(), options: q.options.map((o) => o.trim()), correct: q.correct })) },
+    });
+    ME.questions = draft.map((q) => ({ text: q.text.trim(), options: q.options.map((o) => o.trim()), correct: q.correct }));
+    toast("Saqlandi ✅"); haptic("medium");
+  } catch (e) { toast(e.message, "err"); }
+  btn.disabled = false;
+}
+
+/* ---------------- DO'ST: testni yechish ---------------- */
+async function startTaker(qid) {
+  $nav.hidden = true;
+  $app.replaceChildren(loader());
+  try {
+    const data = await api("/api/quiz/" + qid);
+    if (data.is_owner) { tab = "rating"; return loadOwner(); }
+    TK = { qid, data, idx: 0, answers: [], lock: false };
+    renderIntro();
+  } catch (e) { renderError(e.message, () => startTaker(qid)); }
+}
+
+function renderIntro() {
+  const { data } = TK;
+  const n = data.questions.length;
+  const root = el("div", { class: "stack fade" });
+  root.append(el("div", { class: "glass hero center" },
+    avatar(data.owner, 84),
+    el("h2", { text: `${data.owner.first_name} seni sinamoqchi!` }),
+    el("p", { class: "mut", style: "margin:0 0 6px", text: n ? `${n} ta savol. Uni qanchalik yaxshi bilasan?` : "Bu testda hali savollar yo'q." }),
+    data.my_percent != null ? el("p", { class: "small", text: `Oldingi natijang: ${data.my_percent}%` }) : null));
+  if (n) root.append(el("button", { class: "btn", onclick: () => { TK.idx = 0; TK.answers = []; renderQuestion(); } }, data.my_percent != null ? "🔁 Qayta urinish" : "🚀 Boshlash"));
+  root.append(el("div", { class: "glass" }, el("h3", { text: "Reyting", style: "margin-bottom:12px" }), boardRows(data.board, ME ? ME.user.id : -1)));
+  $app.replaceChildren(root);
+}
+
+function renderQuestion() {
+  const q = TK.data.questions[TK.idx];
+  const n = TK.data.questions.length;
+  const bar = el("i", { style: `width:${(TK.idx / n) * 100}%` });
+  TK.lock = false;
+  const card = el("div", { class: "glass q-card slide-in" },
+    el("div", { class: "progress" }, bar),
+    el("div", { class: "q-meta", text: `Savol ${TK.idx + 1} / ${n}` }),
+    el("h2", { class: "q-text", text: q.text }),
+    el("div", { class: "opts" }, q.options.map((o, i) =>
+      el("button", { class: "opt", style: `animation-delay:${i * 70}ms`, onclick: (e) => pick(i, e.currentTarget, bar, n) },
+        el("span", { class: "k", text: String.fromCharCode(65 + i) }), el("span", { text: o })))));
+  $app.replaceChildren(card);
+  window.scrollTo({ top: 0 });
+}
+
+function pick(i, btn, bar, n) {
+  if (TK.lock) return;
+  TK.lock = true; haptic();
+  btn.classList.add("sel");
+  TK.answers[TK.idx] = i;
+  bar.style.width = ((TK.idx + 1) / n) * 100 + "%";
+  setTimeout(() => {
+    TK.idx++;
+    if (TK.idx < n) renderQuestion(); else submitQuiz();
+  }, 420);
+}
+
+async function submitQuiz() {
+  $app.replaceChildren(loader());
+  try {
+    const res = await api(`/api/quiz/${TK.qid}/submit`, { method: "POST", body: { answers: TK.answers } });
+    haptic("medium");
+    renderResult(res);
+  } catch (e) { renderError(e.message, submitQuiz); }
+}
+
+function renderResult(res) {
+  const me = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : -1;
+  const msg = res.percent >= 90 ? "Ajoyib! Sen uni juda yaxshi bilasan 🔥" : res.percent >= 60 ? "Yaxshi natija! 👏"
+    : res.percent >= 30 ? "Yomon emas, lekin yana tanishib ol 🙂" : "Hali tanishishing kerak 😅";
+  const big = el("b", { class: "big", text: "0%" });
+  const ring = el("div", { class: "ring", style: "--p:0" }, el("div", { class: "ring-in" }, big, el("small", { text: `${res.score}/${res.total} to'g'ri` })));
+  const info = el("div", { class: "info", text: "Rasm ustiga bosing — ism va foizni ko'ring" });
+  const st = buildStage(res.theme, res.board, me, (it) => showInfo(info, it));
+  const root = el("div", { class: "stack fade" },
+    el("div", { class: "glass hero center" }, ring, el("h2", { style: "margin-top:16px", text: msg })),
+    el("div", { class: "glass stage-card" },
+      el("h3", { style: "margin:4px 6px 10px", text: `${res.owner.first_name} — ${res.theme === "mars" ? "Marsga parvoz 🚀" : "Do'stlik daraxti 🌲"}` }),
+      st.wrap, info),
+    el("button", { class: "btn pink", onclick: () => { tab = "questions"; loadOwner(); } }, "✨ O'z testimni yaratish"),
+    el("button", { class: "btn ghost", onclick: () => { TK.idx = 0; TK.answers = []; renderQuestion(); } }, "🔁 Qayta urinish"),
+    el("div", { class: "glass" }, el("h3", { text: "Reyting", style: "margin-bottom:12px" }), boardRows(res.board, me)));
+  $app.replaceChildren(root);
+  window.scrollTo({ top: 0 });
+  const t0 = performance.now(), dur = 1100;
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / dur), v = Math.round(res.percent * (1 - Math.pow(1 - k, 3)));
+    ring.style.setProperty("--p", v); big.textContent = v + "%";
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------------- xatolik va boshlash ---------------- */
+function renderError(msg, retry) {
+  $nav.hidden = true;
+  $app.replaceChildren(el("div", { class: "glass center fade", style: "margin-top:60px" },
+    el("h2", { text: "😕 Xatolik" }), el("p", { class: "mut", text: msg }),
+    retry ? el("button", { class: "btn", onclick: retry }, "Qayta urinish") : null));
+}
+
+async function init() {
+  if (!tg || !tg.initData) {
+    return renderError("Bu ilova faqat Telegram ichida ishlaydi. Botni oching va «Open» tugmasini bosing.");
+  }
+  const params = new URLSearchParams(location.search);
+  let qid = params.get("quiz_id");
+  if (!qid) {
+    const sp = (tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+    if (/^quiz_\d+$/.test(sp)) qid = sp.slice(5);
+  }
+  if (qid && /^\d+$/.test(qid)) startTaker(qid); else loadOwner();
+}
+init();
+</script>
+</body>
+</html>
